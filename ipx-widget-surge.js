@@ -278,8 +278,16 @@ async function main() {
   if (asnLine) lines.push('ASN：' + asnLine);
   lines.push(nativeLabel + ' · ' + typeLabel + (humanPct ? ' · 人类 ' + humanPct : ''));
   if (riskLine) lines.push(riskLine);
-  lines.push('AI ' + aiOk + '/' + AI_SERVICES.length + '：' + (ai || []).map((x) => x.short + aiSym(x.status)).join(' '));
-  lines.push('流媒体 ' + streamOk + '/' + STREAM_SERVICES.length + '：' + (stream || []).map((x) => x.short + streamSym(x.status)).join(' '));
+  lines.push('');
+  // AI / 流媒体每行 4 个, 手动断行, 避免 Surge 任意换行把一项拆散
+  const aiItems = (ai || []).map((x) => x.short + aiSym(x.status));
+  lines.push('AI ' + aiOk + '/' + AI_SERVICES.length);
+  for (let i = 0; i < aiItems.length; i += 4) lines.push(aiItems.slice(i, i + 4).join(' '));
+  lines.push('');
+  const streamItems = (stream || []).map((x) => x.short + streamSym(x.status));
+  lines.push('流媒体 ' + streamOk + '/' + STREAM_SERVICES.length);
+  for (let i = 0; i < streamItems.length; i += 4) lines.push(streamItems.slice(i, i + 4).join(' '));
+  lines.push('');
   lines.push('更新 ' + fmtUpdate(fetchedAt) + ' · ' + LABEL + (fromCache ? ' · 缓存' : ''));
 
   $done({
